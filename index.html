@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivel Slader - Destinos Turísticos Ecuador</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:black;
+            color:white;
+            overflow:hidden;
+        }
+
+        /* HEADER */
+        header{
+            position:absolute;
+            top:0;
+            width:100%;
+            padding:25px 80px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            z-index:100;
+        }
+
+        .logo{
+            font-size:32px;
+            font-weight:bold;
+        }
+
+        nav a{
+            color:white;
+            text-decoration:none;
+            margin-left:30px;
+            transition: 0.3s;
+        }
+
+        nav a:hover{
+            color: #ffc107;
+        }
+
+        /* SLIDER */
+        .slider{
+            height:100vh;
+            position:relative;
+        }
+
+        .slide{
+            position:absolute;
+            width:100%;
+            height:100%;
+            background-size:cover;
+            background-position:center;
+            opacity:0;
+            transition:opacity 1s ease;
+        }
+
+        .slide::before{
+            content:"";
+            position:absolute;
+            inset:0;
+            background:rgba(0,0,0,0.45);
+        }
+
+        .slide.active{
+            opacity:1;
+        }
+
+        .contenido{
+            position:absolute;
+            top:50%;
+            left:80px;
+            transform:translateY(-50%);
+            width:500px;
+            z-index:2;
+        }
+
+        .contenido span{
+            font-size:18px;
+            color: #ffc107;
+        }
+
+        .contenido h1{
+            font-size:70px;
+            margin:20px 0;
+            line-height: 1.1;
+        }
+
+        .contenido p{
+            line-height:1.7;
+            margin-bottom:30px;
+            font-size: 16px;
+        }
+
+        .contenido button{
+            padding:15px 35px;
+            border:none;
+            border-radius:30px;
+            background:#ffc107;
+            font-weight:bold;
+            font-size: 16px;
+            cursor:pointer;
+            transition: 0.3s;
+        }
+
+        .contenido button:hover{
+            background: white;
+            transform: scale(1.05);
+        }
+
+        /* MINIATURAS */
+        .miniaturas{
+            position:absolute;
+            bottom:60px;
+            right:80px;
+            display:flex;
+            gap:20px;
+            z-index:10;
+        }
+
+        .card{
+            width:170px;
+            height:220px;
+            border-radius:20px;
+            overflow:hidden;
+            cursor:pointer;
+            transform:scale(0.9);
+            transition: all 0.5s ease;
+            position:relative;
+            border: 2px solid transparent;
+        }
+
+        .card.active{
+            transform:scale(1);
+            border-color: #ffc107;
+        }
+
+        .card:hover{
+            transform: scale(0.95);
+        }
+
+        .card img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+        }
+
+        .card h3{
+            position:absolute;
+            bottom:15px;
+            left:15px;
+            color:white;
+            text-shadow: 0 0 8px rgba(0,0,0,0.9);
+            font-size: 18px;
+        }
+
+        /* BOTONES */
+        .controles{
+            position:absolute;
+            bottom:50px;
+            left:80px;
+            z-index:20;
+        }
+
+        .controles button{
+            width:55px;
+            height:55px;
+            border:none;
+            border-radius:50%;
+            margin-right:10px;
+            cursor:pointer;
+            font-size:20px;
+            background:#ffc107;
+            color:#000;
+            transition:0.3s;
+        }
+
+        .controles button:hover{
+            background:white;
+            transform:scale(1.1);
+        }
+
+        /* --- ESTILOS PARA SECCIONES --- */
+        .seccion {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #000;
+            color: white;
+            display: none;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .seccion.activa {
+            display: block;
+        }
+
+        /* ESTILOS DE LA SECCIÓN VIAJES - ORIGINALES */
+        .seccion > .subtitle {
+            font-size: 18px;
+            color: #ffc107;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .seccion h2 {
+            font-size: 70px;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .seccion > .descripcion {
+            font-size: 18px;
+            color: #ddd;
+            max-width: 700px;
+            margin-bottom: 50px;
+        }
+
+        /* INFORMACIÓN Y ESTADÍSTICAS */
+        .informacion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 50px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+
+        .info-text h3 {
+            font-size: 36px;
+            color: #ffc107;
+            margin-bottom: 20px;
+        }
+
+        .info-text p {
+            font-size: 17px;
+            color: #eee;
+            line-height: 1.7;
+            max-width: 600px;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stats .card {
+            width: 150px;
+            height: 150px;
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: rgba(255, 193, 7, 0.05);
+        }
+
+        .stats .card span:first-child {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffc107;
+            margin-bottom: 5px;
+        }
+
+        .stats .card span:last-child {
+            font-size: 16px;
+            color: #fff;
+        }
+
+        /* GRID DE DESTINOS */
+        .destinos h3 {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #ffc107;
+        }
+
+        .grid-destinos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .destino-card {
+            background: #111;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #222;
+            transition: 0.3s;
+        }
+
+        .destino-card:hover {
+            border-color: #ffc107;
+            transform: translateY(-5px);
+        }
+
+        .destino-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .destino-card h4 {
+            font-size: 24px;
+            color: #ffc107;
+            padding: 20px 20px 10px;
+        }
+
+        .destino-card p {
+            font-size: 16px;
+            color: #ddd;
+            padding: 0 20px 15px;
+            line-height: 1.6;
+        }
+
+        .precio {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ffc107;
+            padding: 0 20px 15px;
+        }
+
+        .destino-card button {
+            width: calc(100% - 40px);
+            margin: 0 20px 20px;
+            padding: 12px;
+            background: #ffc107;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .destino-card button:hover {
+            background: white;
+            color: black;
+        }
+
+        /* SERVICIOS */
+        .servicios h3 {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #ffc107;
+        }
+
+        .servicios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+
+        .servicio {
+            padding: 30px 20px;
+            background: #111;
+            border-radius: 15px;
+            border: 2px solid #222;
+            transition: 0.3s;
+        }
+
+        .servicio:hover {
+            border-color: #ffc107;
+            transform: translateY(-5px);
+        }
+
+        .servicio i {
+            font-size: 48px;
+            color: #ffc107;
+            margin-bottom: 15px;
+        }
+
+        .servicio h4 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .servicio p {
+            font-size: 15px;
+            color: #aaa;
+        }
+
+        /* SCROLL PERSONALIZADO */
+        .seccion::-webkit-scrollbar {
+            width: 8px;
+        }
+        .seccion::-webkit-scrollbar-track {
+            background: #111;
+        }
+        .seccion::-webkit-scrollbar-thumb {
+            background: #ffc107;
+            border-radius: 4px;
+        }
+
+        /* --- ESTILOS NUEVOS SECCIÓN CONTACTO --- */
+        /* Banner */
+        #contacto .banner {
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSYAb2r8gzhQ-7GOPGFFGTMERFutKVBXnpM3U-h6NV2w&s=10') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 60px;
+            margin-top: 80px;
+        }
+
+        #contacto .banner h2 {
+            font-size: 52px;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        #contacto .banner p {
+            font-size: 20px;
+            color: #eee;
+            max-width: 700px;
+        }
+
+        /* Contenido principal de contacto */
+        .contenido-contacto {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 40px;
+        }
+
+        .info-contacto h3, .formulario-contacto h3 {
+            font-size: 32px;
+            color: #ffc107;
+            margin-bottom: 30px;
+        }
+
+        .info-contacto ul {
+            list-style: none;
+        }
+
+        .info-contacto li {
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #eee;
+        }
+
+        .info-contacto li i {
+            font-size: 22px;
+            color: #ffc107;
+            width: 25px;
+            text-align: center;
+        }
+
+        .redes-sociales {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .redes-sociales a {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #111;
+            border: 2px solid #ffc107;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .redes-sociales a:hover {
+            background: #ffc107;
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        /* Formulario */
+        .formulario-contacto form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .formulario-contacto input,
+        .formulario-contacto textarea {
+            padding: 15px;
+            border: 2px solid #222;
+            border-radius: 8px;
+            background: #111;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .formulario-contacto input:focus,
+        .formulario-contacto textarea:focus {
+            border-color: #ffc107;
+        }
+
+        .formulario-contacto textarea {
+            min-height: 150px;
+            resize: none;
+        }
+
+        .formulario-contacto button {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #ffc107;
+            color: #000;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .formulario-contacto button:hover {
+            background: #fff;
+            transform: scale(1.02);
+        }
+
+        /* Mapa */
+        .mapa {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 40px;
+        }
+
+        .mapa h3 {
+            font-size: 32px;
+            color: #ffc107;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .mapa iframe {
+            width: 100%;
+            height: 350px;
+            border: 2px solid #222;
+            border-radius: 15px;
+        }
+
+        /* Footer */
+        footer {
+            background: #111;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 2px solid #222;
+        }
+
+        footer p {
+            font-size: 17px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        footer .redes-sociales {
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        footer small {
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<header>
+<div class="logo">Destinos Turísticos</div>
+<nav>
+<a href="#" onclick="mostrar('inicio'); return false;">Inicio</a>
+<a href="#" onclick="mostrar('viajes'); return false;">Viajes</a>
+<a href="#" onclick="mostrar('contacto'); return false;">Contacto</a>
+</nav>
+</header>    
+
+<!-- SECCIÓN INICIO -->
+<section class="seccion activa" id="inicio">
+    <div class="slider">
+        <div class="slide active" style="background-image: url('https://tse1.mm.bing.net/th/id/OIP.NuMN1ccrqV3pUlNjfxYBwAHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');">
+            <div class="contenido">
+                <span>Islas Galápagos</span>
+                <h1>Archipiélago<br>Galápagos</h1>
+                <p>Conoce la biodiversidad única del mundo, playas de arena blanca y especies que solo habitan en este paraíso natural.</p>
+                <button onclick="mostrar('viajes'); return false;">Descubrir Destinos</button>
+            </div>
+        </div>
+        
+        <div class="slide" style="background-image: url('https://th.bing.com/th/id/R.a21e6286b6adb4e7834f09d8d02ae353?rik=5u3LuRjlD8%2fJSQ&pid=ImgRaw&r=0');">
+            <div class="contenido">
+                <span>Baños de Agua Santa</span>
+                <h1>Aventura y<br>Naturaleza</h1>
+                <p>Disfruta de cascadas, termas, deportes extremos y paisajes verdes rodeados de montañas y volcanes activos.</p>
+                <button onclick="mostrar('viajes'); return false;">Descubrir Destinos</button>
+            </div>
+        </div>
+        
+        <div class="slide" style="background-image: url('https://tse2.mm.bing.net/th/id/OIP.4Djv9JbQvkHTn0LNN322kwHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');">
+            <div class="contenido">
+                <span>Quito</span>
+                <h1>Centro Histórico<br>Patrimonio</h1>
+                <p>Recorre la capital más alta del mundo, con iglesias coloniales, plazas históricas y una vista espectacular de los Andes.</p>
+                <button onclick="mostrar('viajes'); return false;">Descubrir Destinos</button>
+            </div>
+        </div>
+        
+        <div class="slide" style="background-image: url('https://thumbs.dreamstime.com/b/montanita-ecuador-evening-scene-along-waterfront-surfing-village-wide-white-beaches-259601215.jpg');">
+            <div class="contenido">
+                <span>Montañita</span>
+                <h1>Playa y<br>Olas</h1>
+                <p>Un destino costero famoso por sus olas ideales para surf, su ambiente vibrante y puestas de sol inolvidables en el Pacífico.</p>
+                <button onclick="mostrar('viajes'); return false;">Descubrir Destinos</button>
+            </div>
+        </div>
+        
+        <div class="slide" style="background-image: url('https://images.musement.com/cover/0003/31/cuenca-spain-jpg_header-230258.jpeg?&q=60&fit=crop');">
+            <div class="contenido">
+                <span>Cuenca</span>
+                <h1>Ciudad de las<br>Iglesias</h1>
+                <p>Ciudad colonial declarada Patrimonio de la Humanidad, con calles empedradas, arquitectura única y el río Tomebamba.</p>
+                <button onclick="mostrar('viajes'); return false;">Descubrir Destinos</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="miniaturas">
+        <div class="card active" onclick="cambiarSlide(0)">
+            <img src="https://tse1.mm.bing.net/th/id/OIP.NuMN1ccrqV3pUlNjfxYBwAHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3">
+            <h3>Galápagos</h3>
+        </div>
+        <div class="card" onclick="cambiarSlide(1)">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMj8pag14yJprG6gjeC4XlHOrbZ-ak1oYDNYskVgOY7Q&s=10" alt="Baños">
+            <h3>Baños</h3>
+        </div>
+        <div class="card" onclick="cambiarSlide(2)">
+            <img src="https://tse2.mm.bing.net/th/id/OIP.4Djv9JbQvkHTn0LNN322kwHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3">
+            <h3>Quito</h3>
+        </div>
+        <div class="card" onclick="cambiarSlide(3)">
+            <img src="https://thumbs.dreamstime.com/b/montanita-ecuador-evening-scene-along-waterfront-surfing-village-wide-white-beaches-259601215.jpg">
+            <h3>Montañita</h3>
+        </div>
+        <div class="card" onclick="cambiarSlide(4)">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpOqORzBtmCb5axrdygoCeX-E9FIFfIKKx_GgNsNxZuQ&s=10" alt="Cuenca">
+            <h3>Cuenca</h3>
+        </div>
+    </div>
+    
+    <div class="controles">
+        <button id="anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button id="siguiente">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+    </div>   
+</section>
+
+<!-- SECCIÓN VIAJES - DISEÑO ORIGINAL -->
+<section class="seccion" id="viajes">
+    <p class="subtitle">Turismo Ecuador</p>
+    <h2>Explora los mejores destinos</h2>
+    <p class="descripcion">Descubre la riqueza natural, cultural e histórica de Ecuador. Desde islas únicas en el mundo hasta ciudades coloniales y paisajes de montaña y costa.</p>
+
+    <div class="informacion">
+        <div class="info-text">
+            <h3>¿Por qué visitar Ecuador?</h3>
+            <p>Ecuador es uno de los países más biodiversos del mundo, con cuatro regiones naturales distintas en un territorio pequeño. Ofrece experiencias para todos los gustos: naturaleza, aventura, cultura y descanso.</p>
+            <p>Conoce sus lugares más emblemáticos y vive una experiencia inolvidable en cada rincón.</p>
+        </div>
+        <div class="stats">
+            <div class="card">4 <span>Regiones</span></div>
+            <div class="card">50+ <span>Destinos</span></div>
+            <div class="card">100% <span>Experiencia</span></div>
+        </div>
+    </div>
+
+    <div class="destinos">
+        <h3>Destinos Recomendados</h3>
+        <div class="grid-destinos">
+            <div class="destino-card">
+                <img src="https://randomtrip.es/wp-content/uploads/2020/04/portada-guia-playa-cerro-brujo-6.jpg">
+                <h4>Islas Galápagos</h4>
+                <p>Qué ofrece: Buceo, observación de fauna endémica, playas vírgenes, recorridos marítimos y turismo de conservación.</p>
+                <p class="precio">$180</p>
+                <button>Reservar</button>
+            </div>
+
+            <div class="destino-card">
+                <img src="https://tse4.mm.bing.net/th/id/OIP.atbVMa_dWofgUtHVHa0F0gHaEw?r=0&rs=1&pid=ImgDetMain&o=7&rm=3">
+                <h4>Baños de Agua Santa</h4>
+                <p>Qué ofrece: Aguas termales, cascadas, puentes colgantes, canyoning, escalada y caminatas por la selva andina.</p>
+                <p class="precio">$45</p>
+                <button>Reservar</button>
+            </div>
+
+            <div class="destino-card">
+                <img src="https://www.metropolitan-touring.com/wp-content/uploads/2022/10/quito-historic-center-hotel-ecuador-1.jpg">
+                <h4>Quito</h4>
+                <p>Qué ofrece: Centro histórico, museos, la Mitad del Mundo, miradores, gastronomía serrana y recorridos culturales.</p>
+                <p class="precio">$35</p>
+                <button>Reservar</button>
+            </div>
+
+            <div class="destino-card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBK0kPQFmgFZhX7Nt_sv8ibL9wdKP_PTdVW8rZR1wsfw&s=10" alt="Montañita">
+                <h4>Montañita</h4>
+                <p>Qué ofrece: Clases de surf, paseos en lancha, avistamiento de ballenas, vida nocturna y gastronomía costera.</p>
+                <p class="precio">$30</p>
+                <button>Reservar</button>
+            </div>
+
+            
+        </div>
+    </div>
+
+    <div class="servicios">
+        <h3>¿Qué ofrecemos?</h3>
+        <div class="servicios-grid">
+            <div class="servicio">
+                <i class="fa-solid fa-plane"></i>
+                <h4>Viajes</h4>
+                <p>Paquetes turísticos para toda la familia.</p>
+            </div>
+            <div class="servicio">
+                <i class="fa-solid fa-bed"></i>
+                <h4>Hospedaje</h4>
+                <p>Hoteles y cabañas adaptadas a tu presupuesto.</p>
+            </div>
+            <div class="servicio">
+                <i class="fa-solid fa-utensils"></i>
+                <h4>Gastronomía</h4>
+                <p>Los mejores platos típicos de cada región.</p>
+            </div>
+            <div class="servicio">
+                <i class="fa-solid fa-camera"></i>
+                <h4>Tours guiados</h4>
+                <p>Recorridos con guías expertos en cada destino.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN CONTACTO - SEGÚN EL DIAGRAMA -->
+<section class="seccion" id="contacto">
+    <!-- Banner -->
+    <div class="banner">
+        <h2>Contáctanos</h2>
+        <p>Estamos listos para ayudarte a organizar el viaje de tus sueños por Ecuador</p>
+    </div>
+
+    <!-- Información y Formulario -->
+    <div class="contenido-contacto">
+        <div class="info-contacto">
+            <h3>Información de Contacto</h3>
+            <ul>
+                <li><i class="fa-solid fa-location-dot"></i> Puerto López - Manabí - Ecuador</li>
+                <li><i class="fa-solid fa-phone"></i> +593 99 123 4567</li>
+                <li><i class="fa-solid fa-envelope"></i> info@destinosturisticos.ec</li>
+                <li><i class="fa-solid fa-clock"></i> Lunes a Domingo - 08h00 a 18h00</li>
+            </ul>
+            <div class="redes-sociales">
+                <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="formulario-contacto">
+            <h3>Envíanos un mensaje</h3>
+            <form>
+                <input type="text" placeholder="Nombre completo" required>
+                <input type="email" placeholder="Correo electrónico" required>
+                <input type="text" placeholder="Asunto" required>
+                <textarea placeholder="Escribe tu mensaje" required></textarea>
+                <button type="submit"><i class="fa-solid fa-paper-plane"></i> Enviar Mensaje</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mapa -->
+    <div class="mapa">
+        <h3>¿Dónde estamos?</h3>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3987.582345462182!2d-80.7943637853901!3d-1.5591772988650388!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x902c7d7a7e7a7e7f%3A0x902c7d7a7e7a7e7f!2sPuerto%20L%C3%B3pez%2C%20Ecuador!5e0!3m2!1ses!2sus!4v1620000000000!5m2!1ses!2sus" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+
+    <!-- Pie de página -->
+    <footer>
+        <h3>Destinos Turísticos Ecuador</h3>
+        <p>Viaja con nosotros y descubre los mejores destinos de la costa ecuatoriana.</p>
+        <div class="redes-sociales">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+        <small>©️ 2026 Destinos Turísticos Ecuador - Tu mejor opción para viajar</small>
+    </footer>
+</section>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const tarjetas = document.querySelectorAll('.card');
+let actual = 0;
+
+// Función para mostrar la diapositiva seleccionada
+function mostrarSlide(index){
+slides.forEach(slide => slide.classList.remove('active'));
+tarjetas.forEach(card => card.classList.remove('active'));
+
+slides[index].classList.add('active');
+tarjetas[index].classList.add('active');
+actual = index;
+}
+
+// Función para cambiar desde las miniaturas
+function cambiarSlide(index){
+if(index >= 0 && index < slides.length){
+mostrarSlide(index);
+}
+}
+
+// Botón siguiente
+document.getElementById('siguiente').addEventListener('click', () => {
+actual = (actual + 1) % slides.length;
+mostrarSlide(actual);
+});
+
+// Botón anterior
+document.getElementById('anterior').addEventListener('click', () => {
+actual = (actual - 1 + slides.length) % slides.length;
+mostrarSlide(actual);
+});
+
+// Navegación con teclado
+document.addEventListener('keydown', (e) => {
+if(e.key === 'ArrowRight'){
+actual = (actual + 1) % slides.length;
+mostrarSlide(actual);
+} else if(e.key === 'ArrowLeft'){
+actual = (actual - 1 + slides.length) % slides.length;
+mostrarSlide(actual);
+}
+});
+
+// Función para cambiar de sección
+function mostrar(id) {
+document.querySelectorAll('.seccion').forEach(el => el.classList.remove('activa'));
+document.getElementById(id).classList.add('activa');
+}
+mostrar('inicio');
+</script>
+</body>
+</html>
